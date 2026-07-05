@@ -6,24 +6,42 @@ import { UserType } from '../types';
 interface NavigationProps {
   userType: UserType;
   setUserType: (type: UserType) => void;
+  onNavigate?: (serviceTitle: string) => void;
+  onGoHome?: () => void;
 }
 
-const Navigation: React.FC<NavigationProps> = ({ userType, setUserType }) => {
+const Navigation: React.FC<NavigationProps> = ({ userType, setUserType, onNavigate, onGoHome }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
+
+  const handleHomeClick = (e: React.MouseEvent) => {
+    if (onGoHome) {
+      e.preventDefault();
+      onGoHome();
+    }
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-b border-gray-100 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
-          {/* Logo */}
-          <div className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          {/* Logo — clicking goes home */}
+          <button
+            onClick={onGoHome}
+            className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+          >
             EventEase
-          </div>
+          </button>
           
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-8">
-            <a href="#home" className="text-gray-700 hover:text-purple-600 transition-colors">Home</a>
+            <a
+              href="#home"
+              onClick={handleHomeClick}
+              className="text-gray-700 hover:text-purple-600 transition-colors font-medium"
+            >
+              Home
+            </a>
             
             {/* Services Dropdown */}
             <div
@@ -31,7 +49,7 @@ const Navigation: React.FC<NavigationProps> = ({ userType, setUserType }) => {
               onMouseEnter={() => setIsServicesOpen(true)}
               onMouseLeave={() => setIsServicesOpen(false)}
             >
-              <button className="flex items-center text-gray-700 hover:text-purple-600 transition-colors">
+              <button className="flex items-center text-gray-700 hover:text-purple-600 transition-colors font-medium">
                 Services <ChevronDown className="ml-1 w-4 h-4" />
               </button>
 
@@ -41,20 +59,25 @@ const Navigation: React.FC<NavigationProps> = ({ userType, setUserType }) => {
                 }`}
               >
                 {services.map((service) => (
-                  <a
+                  <button
                     key={service.title}
-                    href={`#${service.title.toLowerCase()}`}
-                    className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors"
+                    onClick={() => {
+                      setIsServicesOpen(false);
+                      if (onNavigate) {
+                        onNavigate(service.title);
+                      }
+                    }}
+                    className="flex items-center w-full px-4 py-3 hover:bg-gray-50 transition-colors text-left"
                   >
                     <div className="text-purple-600 mr-3">{service.icon}</div>
                     <span className="text-gray-700">{service.title}</span>
-                  </a>
+                  </button>
                 ))}
               </div>
             </div>
             
-            <a href="#about" className="text-gray-700 hover:text-purple-600 transition-colors">About Us</a>
-            <a href="#vision" className="text-gray-700 hover:text-purple-600 transition-colors">Our Vision</a>
+            <a href="#about" className="text-gray-700 hover:text-purple-600 transition-colors font-medium">About Us</a>
+            <a href="#vision" className="text-gray-700 hover:text-purple-600 transition-colors font-medium">Our Vision</a>
           </div>
 
           {/* User Type Toggle & CTAs */}
@@ -118,10 +141,16 @@ const Navigation: React.FC<NavigationProps> = ({ userType, setUserType }) => {
         {isMenuOpen && (
           <div className="lg:hidden py-4 border-t border-gray-100">
             <div className="flex flex-col space-y-4">
-              <a href="#home" className="text-gray-700">Home</a>
-              <a href="#services" className="text-gray-700">Services</a>
-              <a href="#about" className="text-gray-700">About Us</a>
-              <a href="#vision" className="text-gray-700">Our Vision</a>
+              <a
+                href="#home"
+                onClick={(e) => { handleHomeClick(e); setIsMenuOpen(false); }}
+                className="text-gray-700 font-medium"
+              >
+                Home
+              </a>
+              <a href="#services" className="text-gray-700 font-medium">Services</a>
+              <a href="#about" className="text-gray-700 font-medium">About Us</a>
+              <a href="#vision" className="text-gray-700 font-medium">Our Vision</a>
               
               <div className="flex space-x-2 mt-4">
                 <button className="flex-1 px-4 py-2 text-purple-600 border border-purple-600 rounded-lg">
