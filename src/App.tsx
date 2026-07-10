@@ -9,10 +9,12 @@ import CTA from './components/CTA';
 import Footer from './components/Footer';
 import VendorProfiles from './components/VendorProfiles';
 import VendorDetail from './components/VendorDetail';
+import CustomerDashboard from './components/CustomerDashboard';
+import VendorDashboard from './components/VendorDashboard';
 import { VendorProfile } from './data/vendorData';
 import { UserType } from './types';
 
-type Page = 'home' | 'vendors' | 'vendor-detail';
+type Page = 'home' | 'vendors' | 'vendor-detail' | 'customer-dashboard' | 'vendor-dashboard';
 
 function App() {
   const [userType, setUserType] = useState<UserType>('customer');
@@ -47,13 +49,40 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleBookNow = () => {
+    setSelectedService('Photography & Videography');
+    setCurrentPage('vendors');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDashboard = () => {
+    if (userType === 'vendor') {
+      setCurrentPage('vendor-dashboard');
+    } else {
+      setCurrentPage('customer-dashboard');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navProps = {
     userType,
     setUserType,
     onNavigate: handleNavigate,
     onGoHome: handleGoHome,
+    onBookNow: handleBookNow,
+    onDashboard: handleDashboard,
   };
 
+  // ── Dashboard pages (full-screen, no main nav) ──────────────────────────────
+  if (currentPage === 'customer-dashboard') {
+    return <CustomerDashboard onGoHome={handleGoHome} />;
+  }
+
+  if (currentPage === 'vendor-dashboard') {
+    return <VendorDashboard onGoHome={handleGoHome} />;
+  }
+
+  // ── Vendor detail page ──────────────────────────────────────────────────────
   if (currentPage === 'vendor-detail' && selectedVendor) {
     return (
       <div className="min-h-screen bg-white">
@@ -70,6 +99,7 @@ function App() {
     );
   }
 
+  // ── Vendor list page ────────────────────────────────────────────────────────
   if (currentPage === 'vendors') {
     return (
       <div className="min-h-screen bg-white">
@@ -86,6 +116,7 @@ function App() {
     );
   }
 
+  // ── Home page ───────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-white">
       <Navigation {...navProps} />

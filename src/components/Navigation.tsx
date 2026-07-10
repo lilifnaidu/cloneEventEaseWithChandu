@@ -8,9 +8,11 @@ interface NavigationProps {
   setUserType: (type: UserType) => void;
   onNavigate?: (serviceTitle: string) => void;
   onGoHome?: () => void;
+  onBookNow?: () => void;
+  onDashboard?: () => void;
 }
 
-const Navigation: React.FC<NavigationProps> = ({ userType, setUserType, onNavigate, onGoHome }) => {
+const Navigation: React.FC<NavigationProps> = ({ userType, setUserType, onNavigate, onGoHome, onBookNow, onDashboard }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
 
@@ -109,16 +111,25 @@ const Navigation: React.FC<NavigationProps> = ({ userType, setUserType, onNaviga
             {/* Dynamic CTAs based on user type */}
             {userType === 'customer' ? (
               <>
-                <button className="px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                <button
+                  onClick={onDashboard}
+                  className="px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                >
                   Login
                 </button>
-                <button className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <button
+                  onClick={onBookNow}
+                  className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                >
                   Book Now
                 </button>
               </>
             ) : (
               <>
-                <button className="px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                <button
+                  onClick={onDashboard}
+                  className="px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                >
                   Vendor Login
                 </button>
                 <button className="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all">
@@ -156,7 +167,10 @@ const Navigation: React.FC<NavigationProps> = ({ userType, setUserType, onNaviga
                 <button className="flex-1 px-4 py-2 text-purple-600 border border-purple-600 rounded-lg">
                   Login
                 </button>
-                <button className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg">
+                <button
+                  onClick={() => { if (userType === 'customer' && onBookNow) { onBookNow(); setIsMenuOpen(false); } }}
+                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg"
+                >
                   {userType === 'customer' ? 'Book Now' : 'Join as Vendor'}
                 </button>
               </div>
